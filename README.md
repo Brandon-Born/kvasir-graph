@@ -19,7 +19,7 @@ When naming a point, curve, axis, area, or free-text label, use **Size (px)** to
 
 ## Payoff matrix (`payoff.html`)
 
-Click **+ New matrix** in the sidebar, set your labels, and choose **Create matrix** to start with empty payoff cells. You can also select either fictional example, **Relay practice** or **Print workshop**. Use **Edit labels** to set the title, players, strategies, and units for your own game. Use **Edit payoffs → Clear payoffs** to start with empty cells, then enter your numbers and apply changes. Each chart saves in this browser. **Export** copies a chart for Word, downloads PNG or SVG, or prints to PDF. Choose **Print all matrices** to print one matrix per page.
+Click **New** in the sidebar, set your labels, and choose **Create matrix** to start with empty payoff cells. You can also select either fictional example, **Relay practice** or **Print workshop**. Use **Edit labels** to set the title, players, strategies, and units for your own game. Use **Edit payoffs → Clear payoffs** to start with empty cells, then enter your numbers and apply changes. Each chart saves in this browser. **Export** copies a chart for Word, downloads PNG or SVG, or prints to PDF. Choose **Print all matrices** to print one matrix per page.
 
 ## Save and export
 
