@@ -1,0 +1,27 @@
+#object-menu { inset: 56px 26px auto auto; }
+.head-actions #object-menu button { font-size: 1rem; line-height: normal; }
+.matrix-chart { display: block; width: 100%; height: auto; max-height: 62vh; }
+.matrix-chart[hidden] { display: none; }
+#inputs fieldset { padding: 0; margin: .75rem 0; border: 0; min-width: 0; }
+#inputs legend { font-size: .9rem; font-weight: 600; }
+#fields .pair label { margin: .35rem 0; }
+@media (max-width: 630px) {
+  #object-menu { inset: 48px 12px auto auto; }
+  .layout aside { order: -2; border-bottom: 1px solid var(--line); }
+  aside section { padding-bottom: 0; }
+  #matrices { display: flex; gap: 4px; }
+  #matrices button { width: auto; }
+  .layout { justify-content: flex-start; }
+  #toolbar button { flex: 0 1 auto; }
+}
+@media print {
+  .heading { display: none; }
+  .layout, main, .sheet { overflow: visible; min-height: 0; }
+  .matrix-chart { width: 100%; max-height: 85vh; break-inside: avoid; }
+  body.print-both .matrix-chart[hidden] { display: block; }
+  body.print-both .matrix-chart + .matrix-chart { break-before: page; }
+}
+
+#labels-dialog label { display: grid; gap: 4px; color: var(--muted); font-size: 14px; margin: 8px 0; }
+#labels-dialog fieldset { border: 0; margin: 12px 0; padding: 0; }
+#labels-dialog legend { font-weight: 600; }

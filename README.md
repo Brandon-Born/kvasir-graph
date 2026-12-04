@@ -17,6 +17,10 @@ Required Notice: Copyright 2026 Brandon Born
 
 When naming a point, curve, axis, area, or free-text label, use **Size (px)** to adjust its font size. Click **x₂ Subscript** after the base text to insert a subscript. Type over the selected **1** for a different suffix, or highlight existing letters and click the button to lower them. The preview shows the formatted label.
 
+## Payoff matrix (`payoff.html`)
+
+Choose either fictional example, **Relay practice** or **Print workshop**. Use **Edit labels** to set the title, players, strategies, and units for your own game. Use **Edit payoffs → Clear payoffs** to start with empty cells, then enter your numbers and apply changes. Each chart saves in this browser. **Export** copies a chart for Word, downloads PNG or SVG, or prints to PDF. Choose **Print both matrices** for a two-page printout.
+
 ## Save and export
 
 The browser saves edits on this device. Tabs stay in sync: an edit in one tab appears in any other open tab, which keeps its own graph in view. **Export → Save editable workspace** downloads all graphs as JSON and lets you move them between browsers or computers. **••• → Open workspace backup** adds the saved graphs to the current workspace.

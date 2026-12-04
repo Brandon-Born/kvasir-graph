@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kvasir Matrix · Payoff matrix editor</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="payoff.css">
+  <script defer src="payoff.js"></script>
+  <script defer src="app/figure-export.js"></script>
+  <script defer src="app/payoff-ui.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="brand-home" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#0c746d" d="M3 28V19h5v9zm9 0V12h5v16zm9 0V4h5v24z"/></svg><span>Kvasir</span></a>
+      <span class="brand-sep" aria-hidden="true">/</span><span class="brand-tool">Matrix</span>
+    </div>
+    <span id="saved" role="status">Local workspace</span>
+    <div class="head-actions">
+      <button class="primary" popovertarget="object-menu" type="button">Export ▾</button>
+      <div id="object-menu" popover="auto" aria-label="Export matrix">
+        <button type="button" data-export="copy">Copy matrix for Word</button>
+        <button type="button" data-export="png">Download PNG</button>
+        <button type="button" data-export="svg">Download SVG</button>
+        <button type="button" data-export="print">Print or save PDF</button>
+        <button type="button" data-export="both">Print both matrices</button>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <aside><section><h2>Matrices</h2><nav aria-label="Choose a matrix" id="matrices"></nav></section></aside>
+    <main>
+      <div class="heading"><h1 id="title">Payoff matrix</h1></div>
+      <div class="sheet">
+        <div id="toolbar"><button type="button" id="edit">Edit payoffs</button><button type="button" id="edit-labels">Edit labels</button></div>
+        <div class="status"><span id="hint" role="status">Payoffs are shown in column player, row player order.</span></div>
+        <div id="charts"></div>
+        <noscript>Enable JavaScript to generate a matrix.</noscript>
+      </div>
+    </main>
+  </div>
+  <dialog id="editor" aria-labelledby="edit-title">
+    <form>
+      <div class="dialog-title"><h2 id="edit-title">Edit payoffs</h2><button type="button" id="cancel" aria-label="Close">×</button></div>
+      <div id="fields"><p id="edit-help"></p><div id="inputs"></div></div>
+      <div id="form-actions"><button class="primary" type="submit">Apply changes</button><button type="button" id="clear-payoffs">Clear payoffs</button></div>
+    </form>
+  </dialog>
+  <dialog id="labels-dialog" aria-labelledby="labels-title">
+    <form>
+      <div class="dialog-title"><h2 id="labels-title">Edit chart labels</h2><button type="button" id="cancel-labels" aria-label="Close">×</button></div>
+      <label>Chart title<input required maxlength="40"></label>
+      <div class="pair"><label>Column player<input required maxlength="40"></label><label>Row player<input required maxlength="40"></label></div>
+      <fieldset><legend>Column strategies</legend><div class="pair"><label>First column<input required maxlength="40"></label><label>Second column<input required maxlength="40"></label></div></fieldset>
+      <fieldset><legend>Row strategies</legend><div class="pair"><label>First row<input required maxlength="40"></label><label>Second row<input required maxlength="40"></label></div></fieldset>
+      <label>Payoff units<select name="unit"><option value="points">Points</option><option value="dollars">Dollars</option></select></label>
+      <button type="submit" class="primary">Apply labels</button>
+    </form>
+  </dialog>
+</body>
+</html>
