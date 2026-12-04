@@ -2,7 +2,9 @@
 (() => {
   const {games, valid, validChart} = Payoff;
   const byId = id => document.getElementById(id);
-  const storageKey = game => 'kvasir-matrix-v1-' + game.id;
+  const prefix = 'kvasir-matrix-v1-';
+  const customPrefix = prefix + 'custom-';
+  const storageKey = game => prefix + game.id;
   const charts = new Map();
   let active;
 
@@ -14,7 +16,7 @@
       const chart = JSON.parse(stored || 'null');
       if (validChart(chart)) return {...chart, id: game.id};
     } catch { /* A damaged entry falls back to the practice example. */ }
-    return structuredClone(game);
+    return validChart(game) ? structuredClone(game) : null;
   }
 
   function draw(game) {
@@ -104,8 +106,7 @@
     }
   }
 
-  games.forEach(template => {
-    const game = load(template);
+  function addChart(game, template) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'graph';
@@ -122,7 +123,17 @@
     charts.set(game, {figure, button, template});
     if (!active) active = game;
     draw(game);
-  });
+  }
+  games.forEach(template => addChart(load(template), template));
+
+  function addStoredChart(key) {
+    const template = {id: key.slice(prefix.length)};
+    const game = load(template);
+    if (game) addChart(game, template);
+  }
+  try {
+    Object.keys(localStorage).filter(key => key.startsWith(customPrefix)).sort().forEach(addStoredChart);
+  } catch { byId('saved').textContent = 'Storage unavailable'; }
   select(active);
 
   const inputs = byId('inputs');
@@ -176,12 +187,26 @@
   };
   const labelsDialog = byId('labels-dialog');
   const labelForm = labelsDialog.querySelector('form');
-  byId('edit-labels').onclick = () => {
-    const values = [active.title, ...active.players, ...active.choices.flat()];
+  let draft;
+  function openLabels(game, creating) {
+    draft = creating ? game : null;
+    byId('labels-title').textContent = creating ? 'New matrix' : 'Edit chart labels';
+    labelForm.querySelector('[type=submit]').textContent = creating ? 'Create matrix' : 'Apply labels';
+    const values = [game.title, ...game.players, ...game.choices.flat()];
     labelForm.querySelectorAll('input').forEach((input, i) => { input.value = values[i]; });
-    labelForm.elements.unit.value = active.unit;
+    labelForm.elements.unit.value = game.unit;
     labelsDialog.showModal();
-  };
+    const title = labelForm.querySelector('input');
+    title.focus();
+    title.select();
+  }
+  byId('edit-labels').onclick = () => openLabels(active, false);
+  byId('new-matrix').onclick = () => openLabels({
+    id: 'custom-' + Date.now() + '-' + crypto.getRandomValues(new Uint32Array(2)).join('-'),
+    title: 'Untitled matrix', players: ['Player 1', 'Player 2'],
+    choices: [['A', 'B'], ['A', 'B']], unit: 'points',
+    values: Array.from({length: 2}, () => [[null, null], [null, null]])
+  }, true);
   labelForm.onsubmit = event => {
     event.preventDefault();
     const fields = [...labelForm.querySelectorAll('input')];
@@ -189,20 +214,35 @@
       if (!field.value.trim()) { field.value = ''; field.reportValidity(); return; }
     }
     const [title, top, left, a, b, c, d] = fields.map(field => field.value.trim());
-    Object.assign(active, {title, players: [top, left], choices: [[a, b], [c, d]], unit: labelForm.elements.unit.value});
+    const game = draft || active;
+    Object.assign(game, {title, players: [top, left], choices: [[a, b], [c, d]], unit: labelForm.elements.unit.value});
+    if (draft) {
+      addChart(game, {id: game.id});
+      select(game);
+      draft = null;
+    }
     saveActive();
     labelsDialog.close();
   };
   byId('cancel-labels').onclick = () => labelsDialog.close();
   byId('cancel').onclick = () => editor.close();
   window.addEventListener('storage', event => {
+    let found = false;
     for (const [game, chart] of charts) {
-      if (event.key === null || event.key === storageKey(game)) {
-        Object.assign(game, load(chart.template));
+      if (event.key !== null && event.key !== storageKey(game)) continue;
+      found = true;
+      const stored = load(chart.template);
+      if (stored) {
+        Object.assign(game, stored);
         draw(game);
-        if (game === active) select(game);
+      } else {
+        chart.figure.remove();
+        chart.button.remove();
+        charts.delete(game);
       }
     }
+    if (!found && event.key?.startsWith(customPrefix)) addStoredChart(event.key);
+    select(charts.has(active) ? active : charts.keys().next().value);
   });
 
   byId('object-menu').onclick = async event => {

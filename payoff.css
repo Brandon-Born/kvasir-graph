@@ -9,7 +9,7 @@
   #object-menu { inset: 48px 12px auto auto; }
   .layout aside { order: -2; border-bottom: 1px solid var(--line); }
   aside section { padding-bottom: 0; }
-  #matrices { display: flex; gap: 4px; }
+  #matrices { display: flex; flex-wrap: wrap; gap: 4px; }
   #matrices button { width: auto; }
   .layout { justify-content: flex-start; }
   #toolbar button { flex: 0 1 auto; }
