@@ -48,14 +48,14 @@
     svg('title', {}, game.title + ' payoff matrix');
     const descriptions = values.flatMap((row, r) => row.map((pair, c) =>
       left + ' ' + game.choices[1][r] + ', ' + top + ' ' + game.choices[0][c] + ': ' + pair.map(n => n === null ? 'blank' : format.format(n)).join(', ')));
-    svg('desc', {}, 'Payoffs for ' + top + ' then ' + left + '. ' + descriptions.join('. '));
+    svg('desc', {}, top + ' has the upper-right payoff and ' + left + ' has the lower-left payoff. ' + descriptions.join('. '));
     svg('rect', {width: 720, height: 410, fill: 'white'});
     label(game.title, 32, 50, 28, {'font-family': 'Georgia, serif', 'font-weight': 600});
-    label('Payoffs (' + top + ', ' + left + ') · ' + game.unit, 32, 82, 18, {fill: '#51696d'});
+    label('Payoffs in ' + game.unit + ' · Upper right: ' + top + ' · Lower left: ' + left, 32, 82, 18, {fill: '#51696d'});
 
     // A neutral grid keeps the two player colors independent of the outcome.
     const leftEdge = 32, choicesStart = 112;
-    const x = 218, y = 144, width = 232, height = 75, header = 46;
+    const x = 218, y = 144, width = 232, height = 96, header = 46;
     const rowsStart = y + header, bottom = rowsStart + 2 * height, right = x + 2 * width;
     svg('rect', {x, y, width: width * 2, height: header, fill: '#deefec'});
     svg('rect', {x: leftEdge, y: rowsStart, width: x - leftEdge, height: height * 2, fill: '#f3f7f7'});
@@ -76,21 +76,19 @@
       label(game.choices[1][i], (choicesStart + x) / 2, rowsStart + (i + .5) * height, 18, center, x - choicesStart - 10);
     });
     values.forEach((row, r) => row.forEach((pair, c) => {
-      if (pair.every(n => n === null)) return;
-      const formatted = pair.map(n => n === null ? '—' : format.format(n));
-      const pairText = formatted.join(', ');
-      const cell = label('', x + (c + .5) * width, y + header + (r + .5) * height, 26,
-        {...center, 'font-family': 'Georgia, serif'});
-      if (pairText.length > 17) {
-        cell.setAttribute('textLength', width - 24);
-        cell.setAttribute('lengthAdjust', 'spacingAndGlyphs');
-      }
-      formatted.forEach((value, player) => {
-        if (player) cell.append(', ');
-        const span = document.createElementNS(figure.namespaceURI, 'tspan');
-        span.setAttribute('fill', player === 0 ? topColor : leftColor);
-        span.textContent = value;
-        cell.append(span);
+      const cellX = x + c * width;
+      const cellY = rowsStart + r * height;
+      svg('line', {
+        x1: cellX, y1: cellY, x2: cellX + width, y2: cellY + height,
+        stroke: '#9db6ba', 'stroke-width': 1.5
+      });
+      pair.forEach((value, player) => {
+        if (value === null) return;
+        const columnPlayer = player === 0;
+        label(format.format(value), cellX + width * (columnPlayer ? .70 : .30),
+          cellY + height * (columnPlayer ? .30 : .70), 26,
+          {...center, fill: columnPlayer ? topColor : leftColor, 'font-family': 'Georgia, serif'},
+          width * .47);
       });
     }));
   }
