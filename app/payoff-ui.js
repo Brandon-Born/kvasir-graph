@@ -143,7 +143,7 @@
     active.values.forEach((row, r) => row.forEach((pair, c) => {
       const group = document.createElement('fieldset');
       const legend = document.createElement('legend');
-      legend.textContent = active.players[1] + ' ' + active.choices[1][r] + ' · ' + active.players[0] + ' ' + active.choices[0][c];
+      legend.textContent = active.players[0] + ' ' + active.choices[0][c] + ' · ' + active.players[1] + ' ' + active.choices[1][r];
       const fields = document.createElement('div');
       fields.className = 'pair';
       group.append(legend, fields);
