@@ -47,14 +47,15 @@ const Model = (() => {
         for(const i of [0,2])pts[i]={x:o.pts[i].x+dx,y:o.pts[i].y+dy};
       }
       const obj={...o,pts};resolved.set(o.id,obj);
-      if(['line','guide','free','u'].includes(o.kind))paths.set(o.id,G.curve(obj));
+      if(['line','guide','free','u','arrow'].includes(o.kind))paths.set(o.id,G.curve(obj));
       busy.delete(o.id);return obj;
     }
     graph.objects.forEach(get);
     return {resolved,paths};
   }
   function regions(graph,scene){
-    return G.faces(Array.from(scene.paths,([id,points])=>({id,points})),graph.xmax,graph.ymax);
+    const boundaries=Array.from(scene.paths,([id,points])=>({id,points})).filter(({id})=>scene.resolved.get(id)?.kind!=='arrow');
+    return G.faces(boundaries,graph.xmax,graph.ymax);
   }
   function findFace(piece,faces){
     let options=faces.filter(f=>f.signature===piece.signature);
@@ -95,14 +96,14 @@ const Model = (() => {
     return out;
   }
   function validWorkspace(w){
-    const kinds=['line','guide','free','u','point','label','region'];
+    const kinds=['line','guide','free','u','point','label','region','arrow'];
     const str=v=>typeof v==='string', num=Number.isFinite;
     const bool=v=>typeof v==='boolean';
     const optional=(v,check)=>v==null||check(v);
     const finite=p=>p!==null&&typeof p==='object'&&num(p.x)&&num(p.y);
     const ref=r=>r!==null&&typeof r==='object'&&str(r.a)&&optional(r.b,str)&&optional(r.t,num);
     const point=p=>finite(p)&&optional(p.ref,ref);
-    const count=o=>o.kind==='u'?o.pts.length===3:['point','label'].includes(o.kind)?o.pts.length===1:
+    const count=o=>o.kind==='u'?o.pts.length===3:o.kind==='arrow'?o.pts.length===2:['point','label'].includes(o.kind)?o.pts.length===1:
       o.kind==='region'||o.pts.length>=2;
     const object=o=>o!==null&&typeof o==='object'&&str(o.id)&&str(o.name)&&kinds.includes(o.kind)&&
       Array.isArray(o.pts)&&o.pts.every(point)&&count(o)&&

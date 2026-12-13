@@ -3,8 +3,8 @@
 // used for right-click, Export and the ••• graph menu.
 function objectActions(o){
   const actions=[['Edit',()=>editObject(o)]];
-  if(o.kind!=='label'&&(o.kind!=='guide'||o.showLabel))actions.push(['Move label',()=>setTool('Move label')]);
-  if(['line','u','free','guide'].includes(o.kind))actions.push(['Copy & shift',()=>shiftDialog(o)]);
+  if(o.kind!=='label'&&(!['guide','arrow'].includes(o.kind)||o.showLabel))actions.push(['Move label',()=>setTool('Move label')]);
+  if(['line','u','free','guide','arrow'].includes(o.kind))actions.push(['Copy & shift',()=>shiftDialog(o)]);
   if(equilibriumPartners(o).length)actions.push(['Mark equilibrium',()=>equilibriumDialog(o)]);
   if(o.kind==='region')actions.push(['Add area',()=>{setTool('Shade');shadeGroup=o.id;$('hint').textContent='Click another area to include in '+o.name+'.';}]);
   if(o.pts.some(p=>p.ref))actions.push(['Detach',()=>commit(()=>{o.pts=scene.resolved.get(o.id).pts.map(({x,y})=>({x,y}));})]);

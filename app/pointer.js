@@ -142,9 +142,10 @@ function nextName(base){let i=1;const names=new Set(graph().objects.map(o=>o.nam
 function newColor(){const colors=[M.teal,M.orange,'#556bb1','#9660a7'];return colors[graph().objects.filter(o=>['line','free','u'].includes(o.kind)).length%colors.length];}
 function finishSegment(p){
   if(distance(start,p)<3)return;
-  const guide=tool==='Guide';
-  const o=M.shape(guide?'guide':'line',nextName(guide?'Guide':'Line'),[start,p],guide?M.ink:newColor());
-  if(guide){
+  const kind=tool==='Guide'?'guide':drawMode;
+  const name={guide:'Guide',line:'Line',arrow:'Arrow'}[kind];
+  const o=M.shape(kind,nextName(name),[start,p],kind==='line'?newColor():M.ink);
+  if(kind==='guide'){
     o.orientation=guideMode==='auto'?projectedOrientation(start,p):guideMode;
     o.sourceEnd=!start.ref?.b&&p.ref?.b?1:0;
   }

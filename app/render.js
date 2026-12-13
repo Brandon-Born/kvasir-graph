@@ -15,6 +15,16 @@ function labelPosition(o){
   return [...visible,...intersections].sort((a,b)=>b.x-a.x)[0];
 }
 function tickStep(max,target){const guess=max/target,pow=10**Math.floor(Math.log10(guess));return ([1,2,5,10].find(i=>i*pow>=guess)||10)*pow;}
+function arrowPath(points){
+  const [from,tip]=points.map(scaled);
+  const dx=tip.x-from.x,dy=tip.y-from.y,length=Math.hypot(dx,dy);
+  const shaft=pathData(points);
+  if(length<.001)return shaft;
+  // Size the head in SVG coordinates so unequal axis scales do not distort it.
+  const headLength=Math.min(12,length/2),ux=dx/length,uy=dy/length;
+  const x=tip.x-headLength*ux,y=tip.y-headLength*uy,halfWidth=headLength*.45;
+  return shaft+` M${x-halfWidth*uy} ${y+halfWidth*ux}L${tip.x} ${tip.y}L${x+halfWidth*uy} ${y-halfWidth*ux}`;
+}
 function renderPlot(){
   getScene();const g=graph();plot.replaceChildren();
   const defs=svg('defs',{}),clip=svg('clipPath',{id:'bounds'},defs);
@@ -39,8 +49,12 @@ function renderPlot(){
       const f=M.findFace(piece,faces);
       if(f)svg('path',{d:pathData(f.poly)+'Z',fill:color(o),'fill-opacity':.19,'data-id':o.id},fills);
     }
-    if(scene.paths.has(o.id)){
-      svg('path',{d:pathData(scene.paths.get(o.id)),fill:'none',stroke:color(o),'stroke-width':o.kind==='guide'?1.6:3,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':o.kind==='guide'?'7 6':'none'},strokes);
+    const path=scene.paths.get(o.id);
+    if(path){
+      const arrow=o.kind==='arrow';
+      svg('path',{d:arrow?arrowPath(path):pathData(path),fill:'none',stroke:color(o),
+        'stroke-width':o.kind==='guide'?1.6:3,'stroke-linecap':'round','stroke-linejoin':'round',
+        'stroke-dasharray':o.kind==='guide'?'7 6':'none',...(arrow?{'data-id':o.id}:{})},strokes);
     }
   }
   const axis=svg('g',{'data-axes':'1'},labels);
@@ -51,7 +65,7 @@ function renderPlot(){
   txt(axis,g.xlabel,850,509,{'text-anchor':'end','font-style':'italic','font-size':fontSize(g.xFontSize,19)});
   for(const o of scene.resolved.values()){
     if(o.kind==='point'){const p=scaled(o.pts[0]);svg('circle',{cx:p.x,cy:p.y,r:5.6,fill:color(o),stroke:'white','stroke-width':2,'data-id':o.id},labels);}
-    if(o.kind==='guide'&&!o.showLabel)continue;
+    if(['guide','arrow'].includes(o.kind)&&!o.showLabel)continue;
     const p=labelPosition(o);if(!p)continue;
     const isCurve=['line','u','free','guide'].includes(o.kind);
     const offset=o.labelAt||o.kind==='label'||o.kind==='region'?{x:0,y:0}:isCurve?{x:8,y:p.y<g.ymax*.03?-9:4}:{x:10,y:-10};
@@ -81,7 +95,11 @@ function renderPreview(){
   if(tool==='Shade'&&hover){
     const f=faceAt(hover);if(f)svg('path',{d:pathData(f.poly)+'Z',fill:'#397a9c','fill-opacity':.16,stroke:'#598d98','stroke-width':1.3},el);
   }
-  if(start&&hover)svg('path',{d:pathData([start,hover]),stroke:M.teal,'stroke-dasharray':'5 4',fill:'none'},el);
+  if(start&&hover){
+    const points=[start,hover];
+    const d=tool==='Draw'&&drawMode==='arrow'?arrowPath(points):pathData(points);
+    svg('path',{d,stroke:M.teal,'stroke-dasharray':'5 4',fill:'none'},el);
+  }
   if(drag?.type==='free')svg('path',{d:pathData(drag.pts),stroke:M.teal,'stroke-width':3,fill:'none'},el);
   if(hover&&snapText){
     const x=X(hover.x),y=Y(hover.y);
@@ -130,8 +148,8 @@ function render(keepObjectRows=false){
   $('toolbar').replaceChildren(...Object.keys(hints).map(n=>{const b=btn('',()=>setTool(n),n===tool?'active':'');b.innerHTML=icon(n);b.append(n);b.setAttribute('aria-pressed',tool===n);return b;}));
   const opts=$('options');opts.replaceChildren();
   if(tool==='Draw'){
-    for(const [k,v] of [['line','Straight line'],['u','U-shaped'],['free','Freehand']])opts.append(btn(v,()=>{drawMode=k;setTool('Draw');},k===drawMode?'active':''));
-    if(drawMode==='line')opts.append(btn('Enter coordinates',()=>exactLine()));
+    for(const [k,v] of [['line','Straight line'],['arrow','Arrow'],['u','U-shaped'],['free','Freehand']])opts.append(btn(v,()=>{drawMode=k;setTool('Draw');},k===drawMode?'active':''));
+    if(drawMode==='line'||drawMode==='arrow')opts.append(btn('Enter coordinates',()=>exactSegment(drawMode)));
   }
   if(tool==='Guide'){
     for(const [k,v] of [['auto','Auto'],['h','Horizontal'],['v','Vertical'],['free','Any angle']])opts.append(btn(v,()=>{guideMode=k;setTool('Guide');},guideMode===k?'active':''));
@@ -143,6 +161,7 @@ function render(keepObjectRows=false){
   }
   if(tool==='Point')opts.append(btn('Enter coordinates',exactPoint));
   $('hint').textContent=start?'Click the second endpoint. Esc cancels.':tool==='Draw'&&drawMode==='u'?'Click to place the minimum. Drag either arm to reshape.':tool==='Draw'&&drawMode==='free'?'Drag to sketch a smooth curve.':hints[tool];
+  if(tool==='Draw'&&drawMode==='arrow')$('hint').textContent=start?'Click where the arrowhead should go. Esc cancels.':'Click the tail, then the tip, or enter coordinates.';
   if(tool==='Move label')$('hint').textContent='Click where the label should appear. Esc cancels.';
   if(tool==='Guide'&&guideMode==='auto')$('hint').textContent=start?'Move near the P or Q axis, then click or release to place the guide.':'Click or drag from an intersection toward the P or Q axis, or enter coordinates.';
   plot.style.cursor=tool==='Move label'?'crosshair':'';

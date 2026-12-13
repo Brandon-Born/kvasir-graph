@@ -109,6 +109,34 @@ test('a straight line can be entered by coordinates', async () => {
   assert.deepEqual(await page.evaluate(() => graph().objects.at(-1).pts), [{x: 0, y: 8}, {x: 100, y: 2}]);
 });
 
+test('arrows draw tail to tip and survive reload and export without splitting shaded areas', async () => {
+  const originalFaces = await page.evaluate(() => faces.map(face => face.signature));
+  await page.getByRole('button', {name: 'Draw', exact: true}).click();
+  await page.getByRole('button', {name: 'Arrow', exact: true}).click();
+  await page.mouse.click(...await at(0, 7));
+  await page.mouse.move(...await at(100, 7));
+  assert.match(await page.locator('#preview path').getAttribute('d'), / M.+L.+L/);
+  await page.mouse.click(...await at(100, 7));
+  const arrow = await page.evaluate(() => graph().objects.at(-1));
+  assert.equal(arrow.kind, 'arrow');
+  assert.deepEqual(arrow.pts.map(p => p.x), [0, 100]);
+  assert.deepEqual(await page.evaluate(() => faces.map(face => face.signature)), originalFaces);
+
+  await page.reload();
+  const path = page.locator('#plot path[data-id="' + arrow.id + '"]');
+  assert.match(await path.getAttribute('d'), / M.+L.+L/);
+  const exported = await page.evaluate(async () => FigureExport.vector(plot).text());
+  assert.ok(exported.includes(await path.getAttribute('d')));
+
+  await page.getByRole('button', {name: 'Draw', exact: true}).click();
+  await page.getByRole('button', {name: 'Arrow', exact: true}).click();
+  await page.getByRole('button', {name: 'Enter coordinates', exact: true}).click();
+  await page.getByRole('spinbutton', {name: 'First point · Q', exact: true}).fill('75');
+  await page.getByRole('spinbutton', {name: 'Second point · Q', exact: true}).fill('25');
+  await page.getByRole('button', {name: 'Add arrow', exact: true}).click();
+  assert.deepEqual(await page.evaluate(() => graph().objects.at(-1).pts), [{x: 75, y: 0}, {x: 25, y: 10}]);
+});
+
 test('clicking an area shades it', async () => {
   await page.click('#toolbar button:text("Shade")');
   await page.mouse.click(...await at(80, 1));

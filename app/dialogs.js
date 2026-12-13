@@ -63,11 +63,17 @@ function pointFields(label,p){
   const x=field(label+' · Q',num(p.x),'number',pair),y=field(label+' · P',num(p.y),'number',pair);
   return ()=>({x:x.valueAsNumber,y:y.valueAsNumber});
 }
-function exactLine(){
-  modal('Draw a straight line');const name=labelField('Curve label',nextName('Line'));
+function exactSegment(kind){
+  const arrow=kind==='arrow';
+  modal(arrow?'Draw an arrow':'Draw a straight line');
+  const name=labelField(arrow?'Arrow name':'Curve label',nextName(arrow?'Arrow':'Line'));
   const a=pointFields('First point',{x:0,y:0}),b=pointFields('Second point',{x:graph().xmax,y:graph().ymax});
-  const c=field('Color',newColor(),'color');
-  submit('Add line',()=>{if(distance(a(),b())<.001){notice('Choose two different endpoints.');return false;}addShape({...M.shape('line',name.value,[a(),b()],c.value),fontSize:name.fontSize});});
+  const c=field('Color',arrow?M.ink:newColor(),'color');
+  submit(arrow?'Add arrow':'Add line',()=>{
+    const pts=[a(),b()];
+    if(distance(...pts)<.001){notice('Choose two different endpoints.');return false;}
+    addShape({...M.shape(kind,name.value,pts,c.value),fontSize:name.fontSize});
+  });
 }
 function exactPoint(){
   modal('Mark a point');const name=labelField('Label','E');
@@ -116,12 +122,12 @@ function editObject(o){
     equation.title='Enter a straight-line equation in Q and P to redraw this curve exactly.';
     expand=field('Expand the axes if a new equation runs off the graph','','checkbox');expand.required=false;expand.checked=true;
   }
-  let show=null;if(o.kind==='guide'){show=field('Show label on graph','','checkbox');show.required=false;show.checked=!!o.showLabel;}
+  let show=null;if(o.kind==='guide'||o.kind==='arrow'){show=field('Show label on graph','','checkbox');show.required=false;show.checked=!!o.showLabel;}
   const base=scene.resolved.get(o.id).pts,points=base.length<=3?base.map((p,i)=>pointFields(o.kind==='u'?['Left arm','Minimum','Right arm'][i]:base.length===1?'Position':'Endpoint '+(i+1),p)):[];
   submit('Apply',()=>{
     const updated=points.map(fn=>fn());
     if(o.kind==='u'&&!(updated[0].x<updated[1].x&&updated[1].x<updated[2].x&&updated[1].y<=Math.min(updated[0].y,updated[2].y))){notice('Keep the minimum between and below both arms.');return false;}
-    if(['line','guide'].includes(o.kind)&&distance(updated[0],updated[1])<.001){notice('Choose two different endpoints.');return false;}
+    if(['line','guide','arrow'].includes(o.kind)&&distance(updated[0],updated[1])<.001){notice('Choose two different endpoints.');return false;}
     // A new equation redraws the line; otherwise edited endpoints win and the equation is dropped.
     const text=equation?.value.trim()??'',fromEquation=text&&text!==(o.equation??'');
     const g=graph();let fitted=null,axes={xmax:g.xmax,ymax:g.ymax};
