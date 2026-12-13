@@ -97,6 +97,7 @@ const Model = (() => {
   function validWorkspace(w){
     const kinds=['line','guide','free','u','point','label','region'];
     const str=v=>typeof v==='string', num=Number.isFinite;
+    const bool=v=>typeof v==='boolean';
     const optional=(v,check)=>v==null||check(v);
     const finite=p=>p!==null&&typeof p==='object'&&num(p.x)&&num(p.y);
     const ref=r=>r!==null&&typeof r==='object'&&str(r.a)&&optional(r.b,str)&&optional(r.t,num);
@@ -110,6 +111,7 @@ const Model = (() => {
       (o.kind!=='region'||Array.isArray(o.pieces)&&o.pieces.every(p=>p!==null&&typeof p==='object'&&finite(p.seed)&&str(p.signature)));
     const graph=g=>g!==null&&typeof g==='object'&&str(g.id)&&str(g.name)&&num(g.xmax)&&g.xmax>0&&num(g.ymax)&&g.ymax>0&&
       str(g.xlabel)&&str(g.ylabel)&&optional(g.xFontSize,num)&&optional(g.yFontSize,num)&&
+      optional(g.showXNumbers,bool)&&optional(g.showYNumbers,bool)&&
       Array.isArray(g.objects)&&g.objects.every(object);
     return w?.version===1&&Array.isArray(w.graphs)&&w.graphs.length>0&&w.graphs.some(g=>g?.id===w.active)&&w.graphs.every(graph);
   }

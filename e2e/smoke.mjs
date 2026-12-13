@@ -62,6 +62,42 @@ test('the demo graph loads with its objects', async () => {
   assert.match(await page.textContent('#hint'), /Select an object/);
 });
 
+test('axis numbers can be hidden independently and stay hidden after reload and export', async () => {
+  const horizontalNumbers = page.locator('#plot text').filter({hasText: /^\d+$/});
+  const verticalNumbers = page.locator('#plot text').filter({hasText: /^\$\d+$/});
+  const horizontalToggle = page.getByRole('checkbox', {name: 'Show horizontal axis numbers'});
+  const verticalToggle = page.getByRole('checkbox', {name: 'Show vertical axis numbers'});
+  const apply = page.getByRole('button', {name: 'Apply'});
+  const gridAndTicks = await page.locator('#plot line').count();
+
+  await page.click('#settings');
+  assert.ok(await horizontalToggle.isChecked());
+  assert.ok(await verticalToggle.isChecked());
+  await horizontalToggle.uncheck();
+  await apply.click();
+  assert.equal(await horizontalNumbers.count(), 0);
+  assert.ok(await verticalNumbers.count() > 0);
+
+  await page.click('#settings');
+  await horizontalToggle.check();
+  await verticalToggle.uncheck();
+  await apply.click();
+  assert.ok(await horizontalNumbers.count() > 0);
+  assert.equal(await verticalNumbers.count(), 0);
+
+  await page.click('#settings');
+  await horizontalToggle.uncheck();
+  await apply.click();
+  await page.reload();
+  assert.equal(await horizontalNumbers.count(), 0);
+  assert.equal(await verticalNumbers.count(), 0);
+  assert.equal(await page.locator('#plot line').count(), gridAndTicks);
+  assert.deepEqual(await page.locator('#plot [data-axes] text').allTextContents(), ['Price (P)', 'Quantity (Q)']);
+  const svg = await page.evaluate(async () => FigureExport.vector(plot).text());
+  assert.match(svg, /Quantity \(Q\)/);
+  assert.doesNotMatch(svg, />\$?\d+<\/text>/);
+});
+
 test('a straight line can be entered by coordinates', async () => {
   await page.click('#toolbar button:text("Draw")');
   await page.click('#options button:text("Enter coordinates")');

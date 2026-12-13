@@ -232,8 +232,19 @@ function settings(){
   const g=graph();modal('Axes and scale');
   const x=labelField('Horizontal axis label',g.xlabel,fontSize(g.xFontSize,19)),y=labelField('Vertical axis label',g.ylabel,fontSize(g.yFontSize,19));
   const xm=field('Maximum quantity',g.xmax,'number'),ym=field('Maximum price',g.ymax,'number');
-  xm.min=ym.min='.00001';submit('Apply',()=>commit(()=>{g.xlabel=x.value;g.ylabel=y.value;g.xFontSize=x.fontSize;g.yFontSize=y.fontSize;g.xmax=xm.valueAsNumber;g.ymax=ym.valueAsNumber;
-    refitEquations(g);}));
+  const xNumbers=field('Show horizontal axis numbers','','checkbox');
+  const yNumbers=field('Show vertical axis numbers','','checkbox');
+  xm.min=ym.min='.00001';
+  xNumbers.required=yNumbers.required=false;
+  xNumbers.checked=g.showXNumbers!==false;
+  yNumbers.checked=g.showYNumbers!==false;
+  submit('Apply',()=>commit(()=>{
+    const scaleChanged=g.xmax!==xm.valueAsNumber||g.ymax!==ym.valueAsNumber;
+    g.xlabel=x.value;g.ylabel=y.value;g.xFontSize=x.fontSize;g.yFontSize=y.fontSize;
+    g.xmax=xm.valueAsNumber;g.ymax=ym.valueAsNumber;
+    g.showXNumbers=xNumbers.checked;g.showYNumbers=yNumbers.checked;
+    if(scaleChanged)refitEquations(g);
+  }));
 }
 function graphMenu(){
   const backup=unreadableBackup();

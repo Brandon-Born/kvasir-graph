@@ -23,12 +23,15 @@ function renderPlot(){
   const grid=svg('g',{}),fills=svg('g',{'clip-path':'url(#bounds)'}),strokes=svg('g',{'clip-path':'url(#bounds)'}),labels=svg('g',{});
   for(const isX of [true,false]){
     const max=isX?g.xmax:g.ymax,step=tickStep(max,isX?10:8);
+    const showNumbers=(isX?g.showXNumbers:g.showYNumbers)!==false;
     for(let n=0;n<=max+step/1e4;n+=step){
       const x=isX?X(n):box.x,y=isX?Y(0):Y(n);
       if(g.grid)svg('line',{x1:x,y1:y,x2:isX?x:X(g.xmax),y2:isX?box.y:y,stroke:'#dbe5e6'},grid);
       svg('line',{x1:x,y1:y,x2:isX?x:x-5,y2:isX?y+5:y,stroke:M.ink},grid);
-      const tickLabel=isX?num(n):'$'+Number(n.toPrecision(12));
-      txt(grid,tickLabel,isX?x:x-10,isX?y+23:y+5,{'text-anchor':isX?'middle':'end','font-family':'Segoe UI, sans-serif','font-size':14});
+      if(showNumbers){
+        const tickLabel=isX?num(n):'$'+Number(n.toPrecision(12));
+        txt(grid,tickLabel,isX?x:x-10,isX?y+23:y+5,{'text-anchor':isX?'middle':'end','font-family':'Segoe UI, sans-serif','font-size':14});
+      }
     }
   }
   for(const o of scene.resolved.values()){
